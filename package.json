@@ -4,7 +4,7 @@
   "description": "A highly scalable, offline-first foundation with the best DX and a focus on performance and best practices",
   "repository": {
     "type": "git",
-    "url": "git://github.com/react-boilerplate/react-boilerplate.git"
+    "url": "git+https://github.com/VibhuV1/react-boilerplate-v5.git"
   },
   "engines": {
     "npm": ">=11.0.0",

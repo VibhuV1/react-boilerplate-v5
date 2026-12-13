@@ -83,9 +83,9 @@ function checkIfRepositoryIsAClone() {
         .split(/\r?\n/)
         .map(line => line.trim())
         .filter(line => line.startsWith('origin'))
-        // the original repository or this fork, over https or ssh
+        // this repository, its fork or the original, over https or ssh
         .filter(line =>
-          /[/:](react-boilerplate|VibhuV1)\/react-boilerplate(\.git)?\s/i.test(
+          /[/:](react-boilerplate|VibhuV1)\/react-boilerplate(-v5)?(\.git)?\s/i.test(
             line,
           ),
         )

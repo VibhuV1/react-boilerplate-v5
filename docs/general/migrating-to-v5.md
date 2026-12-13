@@ -35,6 +35,9 @@ for you afterwards differs:
 ## Running the script
 
 ```bash
+git clone --depth=1 https://github.com/VibhuV1/react-boilerplate-v5.git
+cd react-boilerplate-v5 && npm install
+
 # from the react-boilerplate v5 checkout
 node internals/migration/migrate-to-v5.mjs /absolute/path/to/your-app            # standard app
 node internals/migration/migrate-to-v5.mjs /absolute/path/to/your-app --dry-run  # report only, change nothing
