@@ -8,3 +8,5 @@ stats.json
 .DS_Store
 npm-debug.log
 .idea
+# npm package assembled by internals/migration/build-package.mjs
+build-upgrade/

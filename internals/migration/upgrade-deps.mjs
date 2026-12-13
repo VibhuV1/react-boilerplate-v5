@@ -15,7 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { styleText } from 'node:util';
 
@@ -417,6 +417,71 @@ export function conflictingPackage(stderr) {
       /Could not resolve dependency:\s*\n\s*(?:peer|dev|peerOptional)? ?([^@\s]+(?:@[^@\s]+)?)@"/,
     );
   return m ? m[1] : null;
+}
+
+/**
+ * Install the target's dependencies. When npm reports a peer conflict, back off
+ * only the package it names to the newest version that fits and try again
+ * (never --legacy-peer-deps). yarn and pnpm do not fail on peer conflicts, the
+ * versions were already checked by `upgradeDependencies`.
+ */
+export function installDependencies({
+  target,
+  pkg,
+  nodeVersion,
+  manager = 'npm',
+  save,
+  warn,
+  info,
+}) {
+  const command = {
+    npm: 'npm install',
+    yarn: 'npx --yes yarn@1.22.22 install',
+    pnpm: 'npx --yes pnpm install',
+  }[manager];
+  const attempts = manager === 'npm' ? 8 : 1;
+  const backedOff = new Set();
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      execSync(command, { cwd: target, stdio: ['ignore', 'inherit', 'pipe'] });
+      return true;
+    } catch (e) {
+      const stderr = e.stderr ? e.stderr.toString() : '';
+      const culprit = manager === 'npm' ? conflictingPackage(stderr) : null;
+      const stack = { ...pkg.dependencies, ...pkg.devDependencies };
+      if (
+        !culprit ||
+        backedOff.has(culprit) ||
+        !stack[culprit] ||
+        attempt === attempts
+      ) {
+        process.stderr.write(stderr);
+        return false;
+      }
+      backedOff.add(culprit);
+      const r = resolveCompatible(culprit, stack, nodeVersion, 60);
+      const section = pkg.dependencies[culprit]
+        ? 'dependencies'
+        : 'devDependencies';
+      if (r.version) {
+        pkg[section][culprit] = r.version;
+        warn(
+          `${culprit} backed off to ${r.version} to satisfy peer dependencies`,
+        );
+        info(`retrying ${command} with ${culprit}@${r.version}…`);
+      } else {
+        // nothing published supports the new stack: take it out so the rest of
+        // the project installs, and report it
+        delete pkg[section][culprit];
+        warn(
+          `${culprit} was REMOVED: no published version supports the new stack. Find a maintained replacement for it`,
+        );
+        info(`retrying ${command} without ${culprit}…`);
+      }
+      save();
+    }
+  }
+  return false;
 }
 
 /** Print a report. */

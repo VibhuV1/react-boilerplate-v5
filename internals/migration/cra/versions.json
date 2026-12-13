@@ -1,0 +1,32 @@
+{
+  "comment": "Versions the CRA upgrade was tested with. Packages shared with the boilerplate come from its package.json instead.",
+  "tools": {
+    "@emotion/is-prop-valid": "1",
+    "@types/node": "24",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "@vitejs/plugin-react": "6",
+    "eslint": "10",
+    "@eslint/js": "10",
+    "eslint-config-prettier": "10",
+    "eslint-plugin-prettier": "5",
+    "eslint-plugin-react-hooks": "7",
+    "globals": "17",
+    "jest-styled-components": "7",
+    "jsdom": "31",
+    "postcss-styled-syntax": "0",
+    "prettier": "3",
+    "stylelint": "18",
+    "stylelint-config-recommended": "19",
+    "tsx": "4",
+    "typescript": "6",
+    "typescript-eslint": "8",
+    "vite": "8",
+    "vite-plugin-svgr": "5",
+    "vitest": "5",
+    "@vitest/coverage-v8": "5",
+    "@testing-library/dom": "10",
+    "@testing-library/jest-dom": "8",
+    "@testing-library/react": "16"
+  }
+}
