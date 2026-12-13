@@ -9,12 +9,12 @@
 
 <div align="center">
   <!-- Build Status -->
-  <a href="https://github.com/VibhuV1/react-boilerplate/actions/workflows/ci.yml">
-    <img src="https://github.com/VibhuV1/react-boilerplate/actions/workflows/ci.yml/badge.svg?branch=master" alt="Build Status" />
+  <a href="https://github.com/VibhuV1/react-boilerplate-v5/actions/workflows/ci.yml">
+    <img src="https://github.com/VibhuV1/react-boilerplate-v5/actions/workflows/ci.yml/badge.svg?branch=master" alt="Build Status" />
   </a>
   <!-- Test Coverage -->
-  <a href="https://coveralls.io/github/VibhuV1/react-boilerplate">
-    <img src="https://coveralls.io/repos/github/VibhuV1/react-boilerplate/badge.svg?branch=master" alt="Test Coverage" />
+  <a href="https://coveralls.io/github/VibhuV1/react-boilerplate-v5">
+    <img src="https://coveralls.io/repos/github/VibhuV1/react-boilerplate-v5/badge.svg?branch=master" alt="Test Coverage" />
   </a>
 </div>
 <div align="center">
@@ -34,7 +34,7 @@
 <br />
 
 <div align="center">
-  <sub>Created by <a href="https://twitter.com/mxstbr">Max Stoiber</a> and built with ❤️ by an amazing <a href="https://github.com/orgs/react-boilerplate/people">team of developers</a>. This fork is maintained by <a href="https://github.com/VibhuV1">VibhuV1</a>.</sub>
+  <sub>Created by <a href="https://twitter.com/mxstbr">Max Stoiber</a> and built with ❤️ by an amazing <a href="https://github.com/orgs/react-boilerplate/people">team of developers</a>. v5 is maintained by <a href="https://github.com/VibhuV1">VibhuV1</a>.</sub>
 </div>
 
 > **This is the maintained v5 of react-boilerplate:** Node 24, React 19, webpack 5, Vitest and ESLint 10.
@@ -93,7 +93,7 @@ There’s also a <a href="https://vimeo.com/168648012">fantastic video</a> on ho
 ## Quick start
 
 1.  Make sure that you have Node.js v24.15 or above (current LTS) and npm v11 or above installed (`nvm install 24 && nvm alias default 24`).
-2.  Clone this repo using `git clone --depth=1 https://github.com/VibhuV1/react-boilerplate.git <YOUR_PROJECT_NAME>`
+2.  Clone this repo using `git clone --depth=1 https://github.com/VibhuV1/react-boilerplate-v5.git <YOUR_PROJECT_NAME>`
 3.  Move to the appropriate directory: `cd <YOUR_PROJECT_NAME>`.<br />
 4.  Run `npm run setup` in order to install dependencies and clean the git repo.<br />
     _At this point you can run `npm start` to see the example app at `http://localhost:3000`._
@@ -115,14 +115,15 @@ Now you're ready to rumble!
 - [**Migrating to v5**](docs/general/migrating-to-v5.md): Upgrading an app built on an older version.
 - [**Troubleshooting**](docs/general/gotchas.md): Solutions to common problems faced by developers.
 
-## About this fork
+## About this project
 
 This is a maintained continuation of [react-boilerplate](https://github.com/react-boilerplate/react-boilerplate), which last had a
 release in 2019. It keeps the architecture (redux-saga, injected reducers and sagas, generators,
 i18n) and brings everything underneath it up to date.
 
 - Work is merged to `master` once it passes the full test suite and a production build.
-- [Pull requests](https://github.com/VibhuV1/react-boilerplate/pulls) are welcome.
+- [Pull requests](https://github.com/VibhuV1/react-boilerplate-v5/pulls) are welcome.
+- Found a bug or need help with an upgrade? [Open an issue](https://github.com/VibhuV1/react-boilerplate-v5/issues).
 - The original project's [issues](https://github.com/react-boilerplate/react-boilerplate/issues) are still a useful archive.
 
 ## Contributors

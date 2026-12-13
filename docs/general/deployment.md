@@ -167,7 +167,7 @@ _Step 3:_ Within the root of your react-boilerplate source folder, execute the f
 
 Netlify is a static site host that deploys from Git repos. To deploy a `react-boilerplate` app from Netlify, you can leverage their continuous deployment feature. All you have to do is push to your repo and Netlify will [run your production build script](https://docs.netlify.com/configure-builds/get-started/).
 
-_Step 1:_ Follow react-boilerplate's [quick start instructions](https://github.com/react-boilerplate/react-boilerplate#quick-start)
+_Step 1:_ Follow react-boilerplate's [quick start instructions](../../README.md#quick-start)
 
 _Step 2:_ Create a Git repo for your project on one of the supported hosts (i.e. GitHub)
 
