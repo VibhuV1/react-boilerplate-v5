@@ -24,23 +24,30 @@ for you afterwards differs:
   **immutable.js** state (`fromJS`, `state.get(...)`, `redux-immutable`), which v5 replaces with
   plain objects and immer.
 
+Apps made with **react-boilerplate-cra-template** (Create React App) are supported too, through
+their own path: see [Create React App template](#create-react-app-template).
+
 ## Requirements
 
 - Node **24.15 or newer** (current LTS) and npm **11**. `nvm install 24 && nvm use 24`.
 - A clean git working tree in the target app (the script refuses to run on a dirty tree; it also
   writes a full backup to `.v5-migration-backup/`).
-- A checkout of react-boilerplate **v5** (this repository) with `npm install` done, because the
-  script copies the new toolchain from it.
 
 ## Running the script
+
+In your app's folder, on Node 24.15 or newer:
+
+```bash
+npx react-boilerplate-upgrade --dry-run  # report only, change nothing
+npx react-boilerplate-upgrade            # upgrade this folder
+```
+
+Or run it from a checkout of this repository, for example to try a change to the script itself:
 
 ```bash
 git clone --depth=1 https://github.com/VibhuV1/react-boilerplate-v5.git
 cd react-boilerplate-v5 && npm install
-
-# from the react-boilerplate v5 checkout
-node internals/migration/migrate-to-v5.mjs /absolute/path/to/your-app            # standard app
-node internals/migration/migrate-to-v5.mjs /absolute/path/to/your-app --dry-run  # report only, change nothing
+node internals/migration/migrate-to-v5.mjs /absolute/path/to/your-app
 ```
 
 What it does, in order:
@@ -172,6 +179,41 @@ axios 0.x → 1.x, Font Awesome 5 → 7) each have a short upgrade guide.
    - Because the boilerplate uses styled-components, keep MUI on Emotion (its default). Mixing the two engines is
      supported; do not install `@mui/styled-engine-sc` unless you are prepared to configure the `styled-engine` alias in
      `internals/webpack/webpack.base.babel.js` and `vitest.config.mjs`.
+
+## Create React App template
+
+Create React App is deprecated and `react-boilerplate-cra-template` is archived. The same command
+detects these apps (a `src/` folder and `react-scripts`) and upgrades them in place:
+
+```bash
+npx react-boilerplate-upgrade
+```
+
+Your structure stays as it is: `src/`, TypeScript, i18next, slices, sagas, generators, and yarn, pnpm
+or npm, whichever you use. What changes is underneath:
+
+| Area                      | Before                                             | After                                                                                                   | Script                                                           |
+| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Build and dev server      | `react-scripts` (webpack 5, Jest 27)               | Vite 8, output still in `build/`, port 3000                                                             | `vite.config.mts`; `public/index.html` moves to the project root |
+| Environment variables     | `process.env.REACT_APP_*`, `PUBLIC_URL`            | unchanged, filled in by `vite.config.mts`                                                               | nothing to change in your code or `.env` files                   |
+| TypeScript                | 4.x, `baseUrl: ./src`                              | 6.x, `paths` for each folder in `src/`                                                                  | `tsconfig.json` rewritten, your strictness settings kept         |
+| Type check on build       | fork-ts-checker, skips tests                       | `checkTs` runs before `vite build`, skips tests; `checkTs:all` includes them                            | scripts                                                          |
+| `redux-injectors`         | React 18 at most                                   | `src/utils/injectors.tsx`, same API, typed, no dependencies                                             | imports rewritten                                                |
+| `styled-components/macro` | Babel macro                                        | `styled-components` 6; unknown props are still filtered, through `StyleSheetManager` in `ThemeProvider` | imports rewritten                                                |
+| SVG components            | `import { ReactComponent as Icon } from './i.svg'` | `import Icon from './i.svg?react'`                                                                      | rewritten                                                        |
+| Tests                     | Jest, shallow renderer                             | Vitest 5, `renderWithProviders()` from `src/utils/test-utils.tsx`                                       | rewritten; `done` callbacks are reported                         |
+| Redux Toolkit             | 1.x                                                | 2.x                                                                                                     | `configureStore` and root reducer adapted                        |
+| Lint                      | `react-app` preset, `.eslintrc.js`                 | ESLint 10 flat config, stylelint 18                                                                     | stylistic findings start as warnings                             |
+| Generators                | plop 2, ts-node                                    | plop 4, tsx; the folder question is a plain text input                                                  | adapted                                                          |
+
+At the end the script type checks the project and lists what is left with file and line. Problems
+that were there before the upgrade show up as well, so compare with your old `checkTs` output.
+
+Worth knowing:
+
+- Snapshots are written from scratch, because the shallow renderer no longer exists. Review them once.
+- `.only` in a test now fails in CI. It used to hide the other tests in that file silently.
+- If your app relied on `src/setupProxy.js`, move those rules to `server.proxy` in `vite.config.mts`.
 
 ## Verifying the migrated app
 

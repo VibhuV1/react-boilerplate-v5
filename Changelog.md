@@ -1,5 +1,35 @@
 # Changelog
 
+## RBP v5.0.0
+
+The first release since April 2019, as an independent continuation of react-boilerplate.
+
+### Upgrade an existing app
+
+- `npx react-boilerplate-upgrade` upgrades apps built on v3, v4 or `dev`, and apps built on the
+  archived react-boilerplate-cra-template. See
+  [Migrating to v5](https://github.com/VibhuV1/react-boilerplate-v5/blob/master/docs/general/migrating-to-v5.md)
+
+### Current versions
+
+- Node 24.15 or newer, React 19, react-router 7, redux-saga 1.6, react-intl 12, styled-components 6
+- Redux Toolkit store; reducers, sagas and their injectors work as before
+- webpack 5 with asset modules, Babel 8, React Fast Refresh
+- Vitest replaces Jest, ESLint 10 and stylelint 18, Prettier 3
+- Express 5, GitHub Actions instead of Travis and AppVeyor
+
+### Changed
+
+- The service worker is a small file in this repository instead of `offline-plugin`
+- Internet Explorer is no longer supported and its polyfills are gone
+- `connected-react-router` is replaced by `redux-first-history`
+
+### Fixed
+
+- Pre-gzipped bundles are now actually served in production
+- The loading indicator no longer creates new styled components on every render
+- `npm run setup` no longer exits silently when there is no terminal to answer its question
+
 ## RBP v4: "The One With Hooks (And Much More)" Edition (April 2019)
 
 ### News

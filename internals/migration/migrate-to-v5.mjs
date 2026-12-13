@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Migrate an app generated from react-boilerplate v3.x / v4.0.0 / dev to v5.
+ * Migrate an app generated from react-boilerplate v3.x / v4.0.0 / dev, or from
+ * react-boilerplate-cra-template, to v5.
  *
  *   node internals/migration/migrate-to-v5.mjs /abs/path/to/app [--dry-run] [--allow-dirty] [--skip-install]
  *
@@ -15,13 +16,16 @@ import { execSync, execFileSync } from 'node:child_process';
 import { styleText } from 'node:util';
 import {
   upgradeDependencies,
-  resolveCompatible,
+  installDependencies,
   addLoaderRules,
-  conflictingPackage,
   printReport,
 } from './upgrade-deps.mjs';
 
 const BOILERPLATE = path.resolve(import.meta.dirname, '..', '..');
+// When started through npx, its own options must not reach the npm and npx
+// commands this script runs
+for (const name of ['package', 'call', 'yes'])
+  delete process.env[`npm_config_${name}`];
 const args = process.argv.slice(2);
 const flags = new Set(args.filter(a => a.startsWith('--')));
 const targetArg = args.find(a => !a.startsWith('--'));
@@ -47,7 +51,12 @@ const fail = msg => {
 };
 
 const t = (...p) => path.join(TARGET, ...p);
-const b = (...p) => path.join(BOILERPLATE, ...p);
+const b = (...p) => {
+  const file = path.join(BOILERPLATE, ...p);
+  // npm refuses to publish a file named .npmrc, the package calls it _npmrc
+  const alias = file.replace(/\.npmrc$/, '_npmrc');
+  return fs.existsSync(file) || !fs.existsSync(alias) ? file : alias;
+};
 const exists = p => fs.existsSync(p);
 const read = p => fs.readFileSync(p, 'utf8');
 const write = (p, s) => {
@@ -67,12 +76,22 @@ log(
 );
 log(`target: ${TARGET}\n`);
 
+// Apps made with react-boilerplate-cra-template have their own upgrade path
+if (exists(t('package.json')) && exists(t('src'))) {
+  const { dependencies, devDependencies } = JSON.parse(read(t('package.json')));
+  if (dependencies?.['react-scripts'] || devDependencies?.['react-scripts']) {
+    const { migrateCra } = await import('./cra/migrate-cra.mjs');
+    await migrateCra({ target: TARGET, boilerplate: BOILERPLATE, flags });
+    process.exit(0);
+  }
+}
+
 if (!exists(t('package.json')) || !exists(t('app'))) {
-  fail('target must contain package.json and an app/ folder');
+  fail(
+    'target must contain package.json and an app/ folder (react-boilerplate) or src/ with react-scripts (react-boilerplate-cra-template)',
+  );
 }
-if (!exists(b('node_modules', '.bin', 'prettier'))) {
-  fail('run `npm install` in the react-boilerplate v5 checkout first');
-}
+
 try {
   const dirty = execSync('git status --porcelain', { cwd: TARGET })
     .toString()
@@ -176,7 +195,7 @@ if (!DRY) {
     );
   }
 }
-ok(`backup written to ${path.relative(process.cwd(), backupDir)}`);
+if (!DRY) ok(`backup written to ${path.relative(process.cwd(), backupDir)}`);
 
 /* ------------------------------------------------------------------ */
 /* 3. Toolchain copy + deletions                                       */
@@ -973,57 +992,16 @@ if (!DRY) {
 if (!DRY && !flags.has('--skip-install')) {
   info('npm install (this takes a while)…');
   fs.rmSync(t('node_modules'), { recursive: true, force: true });
-  // On a peer conflict, back off only the package npm complains about to the
-  // newest version that fits, then retry (never --legacy-peer-deps).
-  const backedOff = new Set();
-  for (let attempt = 1; attempt <= 8; attempt += 1) {
-    try {
-      execSync('npm install', {
-        cwd: TARGET,
-        stdio: ['ignore', 'inherit', 'pipe'],
-      });
-      break;
-    } catch (e) {
-      const stderr = e.stderr ? e.stderr.toString() : '';
-      const culprit = conflictingPackage(stderr);
-      const stack = { ...targetPkg.dependencies, ...targetPkg.devDependencies };
-      if (
-        !culprit ||
-        backedOff.has(culprit) ||
-        !stack[culprit] ||
-        attempt === 8
-      ) {
-        process.stderr.write(stderr);
-        fail('npm install failed; see the ERESOLVE output above');
-      }
-      backedOff.add(culprit);
-      const r = resolveCompatible(culprit, stack, nodeVersion, 60);
-      const section = targetPkg.dependencies[culprit]
-        ? 'dependencies'
-        : 'devDependencies';
-      if (!r.version) {
-        // nothing published supports the new stack: take it out so the rest
-        // of the project installs, and report it
-        delete targetPkg[section][culprit];
-        warn(
-          'package.json',
-          1,
-          `${culprit} was REMOVED: no published version supports the new stack. Find a maintained replacement for it`,
-        );
-        write(t('package.json'), `${JSON.stringify(targetPkg, null, 2)}\n`);
-        info(`retrying npm install without ${culprit}…`);
-        continue;
-      }
-      warn(
-        'package.json',
-        1,
-        `${culprit} backed off to ${r.version} to satisfy peer dependencies`,
-      );
-      targetPkg[section][culprit] = r.version;
-      write(t('package.json'), `${JSON.stringify(targetPkg, null, 2)}\n`);
-      info(`retrying npm install with ${culprit}@${r.version}…`);
-    }
-  }
+  const installed = installDependencies({
+    target: TARGET,
+    pkg: targetPkg,
+    nodeVersion,
+    save: () =>
+      write(t('package.json'), `${JSON.stringify(targetPkg, null, 2)}\n`),
+    warn: msg => warn('package.json', 1, msg),
+    info,
+  });
+  if (!installed) fail('npm install failed; see the output above');
   execFileSync(
     t('node_modules/.bin/prettier'),
     ['--write', 'app', '--log-level', 'warn'],

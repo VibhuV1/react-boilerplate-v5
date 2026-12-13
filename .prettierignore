@@ -1,4 +1,5 @@
 build/
+build-upgrade/
 coverage/
 node_modules/
 .v5-migration-backup/

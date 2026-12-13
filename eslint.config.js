@@ -21,11 +21,15 @@ module.exports = [
   {
     ignores: [
       'build/**',
+      'build-upgrade/**',
       'coverage/**',
       'node_modules/**',
       '.v5-migration-backup/**',
       'stats.json',
       'internals/scripts/**',
+      // TypeScript sources that the upgrade script installs into other apps
+      'internals/migration/cra/files/**',
+      'internals/migration/package/**',
       'internals/generators/**/*.hbs',
       'app/translations/**',
     ],

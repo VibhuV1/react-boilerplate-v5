@@ -38,8 +38,8 @@
 </div>
 
 > **This is the maintained v5 of react-boilerplate:** Node 24, React 19, webpack 5, Vitest and ESLint 10.
-> Already have an app built on v3 or v4? A script does most of the upgrade for you: see
-> [Migrating to v5](docs/general/migrating-to-v5.md).
+> Already have an app built on v3 or v4, or on the archived `react-boilerplate-cra-template`?
+> Run `npx react-boilerplate-upgrade` in it: see [Migrating to v5](docs/general/migrating-to-v5.md).
 
 ## Features
 
