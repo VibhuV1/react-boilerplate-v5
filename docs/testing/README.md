@@ -16,9 +16,9 @@ which is quite awesome, so definitely check that out!
 
 To test your application started with this boilerplate do the following:
 
-1.  Sprinkle `.test.js` files directly next to the parts of your application you
+1.  Sprinkle `.test.ts` or `.test.tsx` files directly next to the parts of your application you
     want to test. (Or in `test/` subdirectories, it doesn't really matter as long
-    as they are directly next to those parts and end in `.test.js`)
+    as they are directly next to those parts and end in `.test.ts` or `.test.tsx`)
 
 1.  Write your unit and component tests in those files.
 

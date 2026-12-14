@@ -23,7 +23,7 @@ This component renders a `<button>` element containing a checkmark icon and some
 text:
 
 ```javascript
-// Button.js
+// Button.tsx
 
 import React from 'react';
 import CheckmarkIcon from './CheckmarkIcon';
@@ -45,7 +45,7 @@ _Note: This is a [state**less** ("dumb") component](../js/README.md#architecture
 It might be used in another component like this:
 
 ```javascript
-// HomePage.js
+// HomePage.tsx
 
 import Button from './Button';
 

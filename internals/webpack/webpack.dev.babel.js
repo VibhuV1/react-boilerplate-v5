@@ -2,7 +2,7 @@
  * DEVELOPMENT WEBPACK CONFIGURATION
  */
 
-const path = require('path');
+const entry = require('./entry');
 const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
@@ -13,7 +13,7 @@ module.exports = require('./webpack.base.babel')({
   // Add hot reloading in development
   entry: [
     'webpack-hot-middleware/client?reload=true',
-    path.join(process.cwd(), 'app/app.js'), // Start with js/app.js
+    entry, // Start with app/app.tsx
   ],
 
   // Don't use hashes in dev mode for better performance

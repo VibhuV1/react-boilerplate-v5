@@ -10,6 +10,7 @@ const { styleText } = require('node:util');
 const animateProgress = require('./helpers/progress');
 const addCheckMark = require('./helpers/checkmark');
 const addXMark = require('./helpers/xmark');
+const { NAMES, languageFlag, projectLanguage } = require('./helpers/language');
 const {
   requiredNpmVersion,
   requiredNodeVersion,
@@ -25,6 +26,7 @@ const {
 
 process.stdout.write('\n');
 let interval = -1;
+let terminal;
 
 /**
  * Deletes a file in the current directory
@@ -39,33 +41,64 @@ function deleteFileInCurrentDir(file) {
 }
 
 /**
- * Ask user if he wants to start with a new repository
- * @returns {Promise<boolean>}
+ * Ask a question
+ * @param {string} question
+ * @returns {Promise<string|undefined>} The answer, or undefined if there is no
+ * terminal to answer on (CI, piped input that already ended)
  */
-function askUserIfWeShouldRemoveRepo() {
-  return new Promise(resolve => {
-    const rl = readline.createInterface({
+function ask(question) {
+  if (!terminal) {
+    terminal = readline.createInterface({
       input: process.stdin,
       output: process.stdout,
     });
-    let answered = false;
-    rl.question(
-      '\nDo you want to delete the current git repository and create a new one? [Y/n] ',
-      input => {
-        answered = true;
-        rl.close();
-        resolve((input.trim().toLowerCase() || 'y') === 'y');
-      },
+    // Keeps the lines that arrive before the next question is asked
+    terminal.lines = terminal[Symbol.asyncIterator]();
+  }
+  process.stdout.write(question);
+  return terminal.lines.next().then(({ value }) => value?.trim().toLowerCase());
+}
+
+/**
+ * Ask user if he wants to start with a new repository
+ * @returns {Promise<boolean>}
+ */
+async function askUserIfWeShouldRemoveRepo() {
+  const answer = await ask(
+    '\nDo you want to delete the current git repository and create a new one? [Y/n] ',
+  );
+  if (answer === undefined) {
+    process.stdout.write('\nNo answer received, keeping the repository.\n');
+    return false;
+  }
+  return (answer || 'y') === 'y';
+}
+
+/**
+ * Find out which language the app should be written in
+ * @returns {Promise<'js'|'ts'>}
+ */
+async function chooseLanguage() {
+  // Converted already
+  if (projectLanguage() === 'js') return 'js';
+
+  const { language } = languageFlag(process.argv.slice(2));
+  if (language) return language;
+
+  for (;;) {
+    const answer = await ask(
+      '\nDo you want to write your app in TypeScript or JavaScript? [ts/js] ',
     );
-    // No terminal to answer on (CI, piped input that already ended):
-    // keep the existing repository instead of exiting silently
-    rl.on('close', () => {
-      if (!answered) {
-        process.stdout.write('\nNo answer received, keeping the repository.\n');
-        resolve(false);
-      }
-    });
-  });
+    if (answer === undefined) {
+      process.stdout.write(
+        '\nNo answer received, using TypeScript. Use `npm run setup -- --js` for JavaScript.\n',
+      );
+      return 'ts';
+    }
+    if (/^(ts|typescript)$/.test(answer)) return 'ts';
+    if (/^(js|javascript)$/.test(answer)) return 'js';
+    process.stdout.write('Please type ts or js.');
+  }
 }
 
 /**
@@ -195,10 +228,13 @@ function reportError(error) {
 
 /**
  * End the setup process
+ * @param {'js'|'ts'} language
  */
-function endProcess() {
+function endProcess(language) {
   clearInterval(interval);
-  process.stdout.write(styleText('blue', '\n\nDone!\n'));
+  process.stdout.write(
+    styleText('blue', `\n\nDone! Your app is written in ${NAMES[language]}.\n`),
+  );
   process.exit(0);
 }
 
@@ -206,7 +242,11 @@ function endProcess() {
  * Run
  */
 (async () => {
+  const language = await chooseLanguage().catch(reason =>
+    reportError(reason.message),
+  );
   const repoRemoved = await cleanCurrentRepository();
+  terminal?.close();
 
   await checkNodeVersion(requiredNodeVersion).catch(reason =>
     reportError(reason),
@@ -217,7 +257,21 @@ function endProcess() {
   );
 
   await installPackages().catch(reason => reportError(reason));
+
+  if (language === 'js' && projectLanguage() === 'ts') {
+    process.stdout.write('\nConverting the app to JavaScript');
+    // Needs the packages that were just installed
+    await require('./helpers/convert-app')().catch(reason =>
+      reportError(reason.message),
+    );
+    addCheckMark();
+  }
+
   await deleteFileInCurrentDir('setup.js').catch(reason => reportError(reason));
+  // Only checks this repository itself
+  await deleteFileInCurrentDir('../../.github/workflows/javascript.yml').catch(
+    reason => reportError(reason),
+  );
 
   if (repoRemoved) {
     process.stdout.write('\n');
@@ -236,5 +290,5 @@ function endProcess() {
     clearInterval(interval);
   }
 
-  endProcess();
+  endProcess(language);
 })();

@@ -1,5 +1,5 @@
 // Important modules this config uses
-const path = require('path');
+const entry = require('./entry');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const CompressionPlugin = require('compression-webpack-plugin');
@@ -9,7 +9,7 @@ module.exports = require('./webpack.base.babel')({
   mode: 'production',
 
   // In production, we skip all hot-reloading stuff
-  entry: path.join(process.cwd(), 'app/app.js'),
+  entry,
 
   // Utilize long-term caching by adding content hashes (not compilation hashes) to compiled assets
   output: {

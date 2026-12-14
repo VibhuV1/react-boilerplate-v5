@@ -2,7 +2,7 @@
 
 To remove `sanitize.css` you will need to remove it from both:
 
-- [`app.js`](../../app/app.js)
+- [`app.tsx`](../../app/app.tsx)
 
 ```diff
 import FontFaceObserver from 'fontfaceobserver';

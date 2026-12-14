@@ -86,17 +86,17 @@ But how do we include all of your react components into a single HTML file? That
 
 When your application is deployed on a server, browsers will load this HTML file. The Javascript files that webpack has included will be executed by the browser, thereby booting up your React application! It's magic really! No, not really, though it can certainly seem that way. Let's dissect this phenomenon to better know what's really going on.
 
-### `app/app.js`:
+### `app/app.tsx`:
 
 When you run `npm start`, a server will be launched in your terminal for development. You can then open [http://localhost:3000](http://localhost:3000) to access the server and see your app.
 
-Webpack requires an entry point to your application. Think of it as a door to your source code. In this boilerplate [`app/app.js`](../../app/app.js) is that entry point. Webpack will access the entire app from this file, transpile the application into ES5 and create small chunks of transpiled code. Only the required chunks will be loaded in the browser so that you don't have to worry about the size of your application.
+Webpack requires an entry point to your application. Think of it as a door to your source code. In this boilerplate [`app/app.tsx`](../../app/app.tsx) is that entry point. Webpack will access the entire app from this file, transpile the application into ES5 and create small chunks of transpiled code. Only the required chunks will be loaded in the browser so that you don't have to worry about the size of your application.
 
-`app/app.js` is one of the biggest files of the boilerplate. It contains all the global setup to make sure your app runs smoothly. Let's break its contents down:
+`app/app.tsx` is one of the biggest files of the boilerplate. It contains all the global setup to make sure your app runs smoothly. Let's break its contents down:
 
 - A `history` object is created, which remembers all the browsing history for your app. This is used by the router (`HistoryRouter` from `redux-first-history`) to know which pages your users visit. (Very useful for analytics, by the way.)
 - A redux `store` is instantiated.
-- `createRoot(...).render()` not only renders the [root react component](../../app/containers/App/index.js) called `<App />`, of your application, but it renders it with `<Provider />`, `<LanguageProvider />`, `<Router />` and `<HelmetProvider />`.
+- `createRoot(...).render()` not only renders the [root react component](../../app/containers/App/index.tsx) called `<App />`, of your application, but it renders it with `<Provider />`, `<LanguageProvider />`, `<Router />` and `<HelmetProvider />`.
 - Hot module replacement is set up via [Webpack HMR](https://webpack.js.org/guides/hot-module-replacement/) and [React Fast Refresh](https://github.com/pmmmwh/react-refresh-webpack-plugin), which makes all the reducers, injected sagas, components, containers, and i18n messages hot reloadable.
 - i18n internationalization support setup.
 - A service worker (emitted by `internals/webpack/ServiceWorkerPlugin.js`) is registered in production to make your app [offline-first](https://developers.google.com/web/fundamentals/getting-started/codelabs/offline/).
@@ -112,7 +112,7 @@ Redux is going to play a huge role in your application. If you're new to Redux, 
 - [ ] Understand the three principles of Redux
 - [ ] Implement Redux in a small React app of yours
 
-The Redux `store` is the heart of your application. Check out [`configureStore.js`](../../app/configureStore.js) to see how we have configured the store.
+The Redux `store` is the heart of your application. Check out [`configureStore.ts`](../../app/configureStore.ts) to see how we have configured the store.
 
 The store is created with the `createStore()` factory, which accepts three parameters.
 
@@ -177,7 +177,7 @@ The example application is a simple service which shows a list of repositories f
 
 #### `<HomePage />`
 
-Run `npm start` to launch the application. If you start browsing at [https://localhost:3000](https://localhost:3000), by default you will be navigated to the home page. Here, notice that route is `"/"`, so the [`<HomePage />`](../../app/containers/HomePage/index.js) container will be mounted. It is responsible for rendering a form with a textbox and a list of repositories.
+Run `npm start` to launch the application. If you start browsing at [https://localhost:3000](https://localhost:3000), by default you will be navigated to the home page. Here, notice that route is `"/"`, so the [`<HomePage />`](../../app/containers/HomePage/index.tsx) container will be mounted. It is responsible for rendering a form with a textbox and a list of repositories.
 
 The container reads state and interacts with it using two React Hooks provided by `react-redux`:
 
@@ -195,17 +195,17 @@ Together these two Hooks work like magic. When you type something in the textbox
 
 _So you see, if you type something in the textbox, it will not be directly reflected in the DOM. It must pass through redux. Redux will update the state and return it to the component. It's the component's responsibility to show the updated data._
 
-#### `HomePage/saga.js`
+#### `HomePage/saga.ts`
 
 You must be wondering where does the list of repositories come from! Sagas are primarily used for making API calls. Sagas intercept actions dispatched to the Redux store. That means a saga will listen to the actions and if it finds an action of interest, it will do something.
 
 Sagas are nothing but ES6 [generator functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*). These functions act as normal functions, the only difference is that they can be "paused" and "resumed" at any point in time. `redux-saga` provides an intuitive, declarative API for managing asynchronous operations.
 
-Check out [`HomePage/saga.js`](../../app/containers/HomePage/saga.js). It can be confusing for untrained eyes. The API of `redux-saga` is self-descriptive once you've seen it, so let's go over what happens in there:
+Check out [`HomePage/saga.ts`](../../app/containers/HomePage/saga.ts). It can be confusing for untrained eyes. The API of `redux-saga` is self-descriptive once you've seen it, so let's go over what happens in there:
 
 - You can `fork` a saga to send it to the background. That way, your code will not get blocked even when the saga is continuously running.
 - `takeLatest` is used for listening for a particular action. In this case, it will wait for a `LOAD_REPOS` action. Whenever you dispatch this action, the saga will understand that you want to fetch repos from github's public API by calling `getRepos()`.
-- If the API successfully returns some data, a `reposLoaded()` action will be dispatched which carries the data. When the Redux store receives this action, [a reducer](../../app/containers/App/reducer.js) will set incoming data in the new state tree.
+- If the API successfully returns some data, a `reposLoaded()` action will be dispatched which carries the data. When the Redux store receives this action, [a reducer](../../app/containers/App/reducer.ts) will set incoming data in the new state tree.
 
 _An update has occurred!_ `useSelector()` will be triggered. `<HomePage />` will receive the new data and rerender.
 

@@ -42,18 +42,18 @@ module.exports = {
     },
   ],
   actions: data => {
-    // Generate index.js and index.test.js
+    // Generate index.tsx and index.test.tsx, or their .js versions
     const actions = [
       {
-        type: 'add',
-        path: '../../app/components/{{properCase name}}/index.js',
-        templateFile: './component/index.js.hbs',
+        type: 'create',
+        path: '../../app/components/{{properCase name}}/index.tsx',
+        templateFile: './component/index.tsx.hbs',
         abortOnFail: true,
       },
       {
-        type: 'add',
-        path: '../../app/components/{{properCase name}}/tests/index.test.js',
-        templateFile: './component/test.js.hbs',
+        type: 'create',
+        path: '../../app/components/{{properCase name}}/tests/index.test.tsx',
+        templateFile: './component/test.tsx.hbs',
         abortOnFail: true,
       },
     ];
@@ -61,27 +61,22 @@ module.exports = {
     // If the user wants i18n messages
     if (data.wantMessages) {
       actions.push({
-        type: 'add',
-        path: '../../app/components/{{properCase name}}/messages.js',
-        templateFile: './component/messages.js.hbs',
+        type: 'create',
+        path: '../../app/components/{{properCase name}}/messages.ts',
+        templateFile: './component/messages.ts.hbs',
         abortOnFail: true,
       });
     }
 
-    // If the user wants Loadable.js to load the component asynchronously
+    // If the user wants Loadable.ts to load the component asynchronously
     if (data.wantLoadable) {
       actions.push({
-        type: 'add',
-        path: '../../app/components/{{properCase name}}/Loadable.js',
-        templateFile: './component/loadable.js.hbs',
+        type: 'create',
+        path: '../../app/components/{{properCase name}}/Loadable.ts',
+        templateFile: './component/loadable.ts.hbs',
         abortOnFail: true,
       });
     }
-
-    actions.push({
-      type: 'prettify',
-      path: '/components/',
-    });
 
     return actions;
   },

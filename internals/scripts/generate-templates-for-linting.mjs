@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const addCheckmark = require('./helpers/checkmark');
 const addXmark = require('./helpers/xmark');
 const { BACKUPFILE_EXTENSION } = require('../generators/index');
+const { NAMES } = require('./helpers/language');
 
 const __dirname = import.meta.dirname;
 
@@ -87,14 +88,14 @@ function reportErrors(reason) {
 }
 
 /**
- * Run eslint on all js files in the given directory
+ * Run eslint on all source files in the given directory
  * @param {string} relativePath
  * @returns {Promise<string>}
  */
 function runLintingOnDirectory(relativePath) {
   return new Promise((resolve, reject) => {
     shell.exec(
-      `npm run lint:eslint "app/${relativePath}/**/**.js"`,
+      `npm run lint:eslint "app/${relativePath}/**/*.{js,ts,tsx}"`,
       {
         silent: true,
       },
@@ -125,6 +126,18 @@ function runLintingOnFile(filePath) {
           resolve(filePath);
         }
       },
+    );
+  });
+}
+
+/**
+ * Type check the whole app, including the files that were just generated
+ * @returns {Promise<void>}
+ */
+function runTypecheck() {
+  return new Promise((resolve, reject) => {
+    shell.exec('npm run typecheck', { silent: true }, (code, stdout) =>
+      code ? reject(new Error(`Type errors:\n${stdout}`)) : resolve(),
     );
   });
 }
@@ -205,6 +218,8 @@ async function generateComponent({ name, memo }) {
     .catch(reason => reportErrors(reason));
   await runLintingOnDirectory(relativePath)
     .then(reportSuccess(`Linting test passed for '${component}'`))
+    .then(runTypecheck)
+    .then(reportSuccess(`Type check passed for '${component}'`))
     .catch(reason => reportErrors(reason));
   await removeDir(relativePath)
     .then(feedbackToUser(`Cleanup '${component}'`))
@@ -231,7 +246,7 @@ async function generateContainer({ name, memo }) {
       memo,
       wantHeaders: true,
       wantActionsAndReducer: true,
-      wantSagas: true,
+      wantSaga: true,
       wantMessages: true,
       wantLoadable: true,
     })
@@ -240,6 +255,8 @@ async function generateContainer({ name, memo }) {
     .catch(reason => reportErrors(reason));
   await runLintingOnDirectory(relativePath)
     .then(reportSuccess(`Linting test passed for '${container}'`))
+    .then(runTypecheck)
+    .then(reportSuccess(`Type check passed for '${container}'`))
     .catch(reason => reportErrors(reason));
   await removeDir(relativePath)
     .then(feedbackToUser(`Cleanup '${container}'`))
@@ -254,19 +271,16 @@ async function generateContainer({ name, memo }) {
  * @returns {Promise<[string]>}
  */
 async function generateComponents(components) {
-  const promises = components.map(async component => {
-    let result;
+  const results = [];
 
+  // One at a time, because the type check covers the whole app
+  for (const component of components) {
     if (component.kind === 'component') {
-      result = await generateComponent(component);
+      results.push(await generateComponent(component));
     } else if (component.kind === 'container') {
-      result = await generateContainer(component);
+      results.push(await generateContainer(component));
     }
-
-    return result;
-  });
-
-  const results = await Promise.all(promises);
+  }
 
   return results;
 }
@@ -296,14 +310,14 @@ async function generateLanguage(language) {
     )
     .catch(reason => reportErrors(reason));
 
-  // Run eslint on modified and added JS files
+  // Run eslint on modified and added source files
   const lintingTasks = Object.keys(generatedFiles)
     .filter(
       filePath =>
         generatedFiles[filePath] === 'modify' ||
         generatedFiles[filePath] === 'add',
     )
-    .filter(filePath => filePath.endsWith('.js'))
+    .filter(filePath => /\.(js|ts)$/.test(filePath))
     .map(async filePath => {
       const result = await runLintingOnFile(filePath)
         .then(reportSuccess(`Linting test passed for '${filePath}'`))
@@ -313,6 +327,9 @@ async function generateLanguage(language) {
     });
 
   await Promise.all(lintingTasks);
+  await runTypecheck()
+    .then(reportSuccess(`Type check passed for '${language}'`))
+    .catch(reason => reportErrors(reason));
 
   // Restore modified files
   const restoreTasks = Object.keys(generatedFiles)
@@ -357,13 +374,22 @@ async function generateLanguage(language) {
 /**
  * Run
  */
-(async function() {
-  await generateComponents([
-    { kind: 'component', name: 'Component', memo: false },
-    { kind: 'component', name: 'MemoizedComponent', memo: true },
-    { kind: 'container', name: 'Container', memo: false },
-    { kind: 'container', name: 'MemoizedContainer', memo: true },
-  ]).catch(reason => reportErrors(reason));
+(async function () {
+  // Both languages have to work in every project, whatever it is written in
+  const rootState = path.join(__dirname, '../../app/types.ts');
+  const hadRootState = fs.existsSync(rootState);
+  for (const language of ['ts', 'js']) {
+    process.env.GENERATOR_LANGUAGE = language;
+    console.info(styleText('bold', `\n${NAMES[language]}`));
+    await generateComponents([
+      { kind: 'component', name: 'Component', memo: false },
+      { kind: 'component', name: 'MemoizedComponent', memo: true },
+      { kind: 'container', name: 'Container', memo: false },
+      { kind: 'container', name: 'MemoizedContainer', memo: true },
+    ]).catch(reason => reportErrors(reason));
+  }
+  // Created by the first TypeScript container of a JavaScript project
+  if (!hadRootState) fs.rmSync(rootState, { force: true });
 
   await generateLanguage('fr').catch(reason => reportErrors(reason));
 })();

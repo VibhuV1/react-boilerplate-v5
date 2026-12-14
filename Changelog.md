@@ -1,5 +1,28 @@
 # Changelog
 
+## RBP v5.1.0
+
+### TypeScript or JavaScript
+
+- `npm run setup` asks which language you want, or takes `-- --ts` or `-- --js`. Both give you the
+  complete app, tests and generators
+- `npm run generate` follows the language of your project, and takes the same flags to create
+  something in the other one
+- TypeScript and JavaScript files work next to each other in every project
+- `npm run convert:js` turns a TypeScript project into a JavaScript project
+- `npm run typecheck` checks the types, and `npm test` runs it too
+- Apps upgraded with `npx react-boilerplate-upgrade` stay in JavaScript, and can generate TypeScript
+- See [TypeScript and JavaScript](https://github.com/VibhuV1/react-boilerplate-v5/blob/master/docs/js/typescript.md)
+
+### Changed
+
+- `utils/request` throws a `ResponseError`, an `Error` with the `response` as before
+
+### Fixed
+
+- `npm run generate` works after `npm run clean` when Git has dropped the empty components folder
+- `npm run generate language` starts the new translation file as an object
+
 ## RBP v5.0.0
 
 The first release since April 2019, as an independent continuation of react-boilerplate.

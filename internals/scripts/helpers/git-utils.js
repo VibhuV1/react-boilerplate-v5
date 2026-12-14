@@ -88,8 +88,7 @@ function checkIfRepositoryIsAClone() {
           /[/:](react-boilerplate|VibhuV1)\/react-boilerplate(-v5)?(\.git)?\s/i.test(
             line,
           ),
-        )
-        .length;
+        ).length;
 
       resolve(!!isClonedRepo);
     });

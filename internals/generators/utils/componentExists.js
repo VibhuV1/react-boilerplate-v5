@@ -6,13 +6,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const pageComponents = fs.readdirSync(
-  path.join(__dirname, '../../../app/components'),
-);
-const pageContainers = fs.readdirSync(
-  path.join(__dirname, '../../../app/containers'),
-);
-const components = pageComponents.concat(pageContainers);
+// Git does not keep empty folders, so either one can be missing
+const components = ['components', 'containers']
+  .map(folder => path.join(__dirname, '../../../app', folder))
+  .filter(folder => fs.existsSync(folder))
+  .flatMap(folder => fs.readdirSync(folder));
 
 function componentExists(comp) {
   return components.indexOf(comp) >= 0;

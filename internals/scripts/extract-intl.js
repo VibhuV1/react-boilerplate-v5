@@ -14,10 +14,14 @@ const { execFileSync } = require('child_process');
 const animateProgress = require('./helpers/progress');
 const addCheckmark = require('./helpers/checkmark');
 
-const { appLocales, DEFAULT_LOCALE } = require('../../app/locales');
+// app/locales.ts, or app/locales.js in JavaScript projects
+const localesFile = ['ts', 'js']
+  .map(extension => path.join(process.cwd(), `app/locales.${extension}`))
+  .find(file => fs.existsSync(file));
+const { appLocales, DEFAULT_LOCALE } = require(localesFile);
 
-// Glob to match all js files except test files
-const FILES_TO_PARSE = 'app/**/!(*.test).{js,jsx}';
+// Glob to match all source files except tests and type declarations
+const FILES_TO_PARSE = 'app/**/!(*.test|*.d).{js,jsx,ts,tsx}';
 
 const newLine = () => process.stdout.write('\n');
 
@@ -61,7 +65,14 @@ const extractDone = task('Run extraction on all files');
 const extractedFile = path.join(os.tmpdir(), `rb-messages-${process.pid}.json`);
 execFileSync(
   path.join(process.cwd(), 'node_modules', '.bin', 'formatjs'),
-  ['extract', FILES_TO_PARSE, '--format', 'simple', '--out-file', extractedFile],
+  [
+    'extract',
+    FILES_TO_PARSE,
+    '--format',
+    'simple',
+    '--out-file',
+    extractedFile,
+  ],
   { stdio: ['ignore', 'ignore', 'inherit'] },
 );
 const messages = JSON.parse(fs.readFileSync(extractedFile, 'utf8'));
@@ -89,7 +100,10 @@ for (const locale of appLocales) {
       sorted[key] = localeMappings[locale][key];
     });
   try {
-    fs.writeFileSync(translationFileName, `${JSON.stringify(sorted, null, 2)}\n`);
+    fs.writeFileSync(
+      translationFileName,
+      `${JSON.stringify(sorted, null, 2)}\n`,
+    );
     localeTaskDone();
   } catch (error) {
     localeTaskDone(

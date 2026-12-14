@@ -57,6 +57,12 @@ const b = (...p) => {
   const alias = file.replace(/\.npmrc$/, '_npmrc');
   return fs.existsSync(file) || !fs.existsSync(alias) ? file : alias;
 };
+// Files for JavaScript apps. The boilerplate itself is TypeScript now, so the
+// JavaScript versions of shared files live next to this script
+const js = rel => {
+  const own = b('internals/migration/v4/files', rel);
+  return fs.existsSync(own) ? own : b(rel);
+};
 const exists = p => fs.existsSync(p);
 const read = p => fs.readFileSync(p, 'utf8');
 const write = (p, s) => {
@@ -130,10 +136,12 @@ const COPY_FROM_BOILERPLATE = [
   'internals/testing',
   'internals/scripts',
   'internals/generators',
+  'internals/typescript',
   'server',
   'babel.config.js',
   'vitest.config.mjs',
   'eslint.config.js',
+  'tsconfig.json',
   '.stylelintrc.json',
   '.prettierrc',
   '.prettierignore',
@@ -201,11 +209,11 @@ if (!DRY) ok(`backup written to ${path.relative(process.cwd(), backupDir)}`);
 /* 3. Toolchain copy + deletions                                       */
 /* ------------------------------------------------------------------ */
 for (const rel of COPY_FROM_BOILERPLATE) {
-  if (!exists(b(rel))) continue;
+  if (!exists(js(rel))) continue;
   if (!DRY) {
     fs.rmSync(t(rel), { recursive: true, force: true });
     fs.mkdirSync(path.dirname(t(rel)), { recursive: true });
-    fs.cpSync(b(rel), t(rel), { recursive: true });
+    fs.cpSync(js(rel), t(rel), { recursive: true });
   }
 }
 ok(`copied v5 toolchain (${COPY_FROM_BOILERPLATE.length} paths)`);
@@ -790,11 +798,11 @@ const codemods = [
         [
           /containers\/App\/tests\/index\.test\.js$/,
           /ShallowRenderer[\s\S]*renderer\.render\(<App \/>\)/,
-          'internals/templates/containers/App/tests/index.test.js',
+          'app/containers/App/tests/index.test.js',
         ],
       ];
       for (const [name, shape, replacement] of stock) {
-        if (name.test(file) && shape.test(s)) return read(b(replacement));
+        if (name.test(file) && shape.test(s)) return read(js(replacement));
       }
       if (/components\/Button\/tests\/index\.test\.js$/.test(file)) {
         // a real click on <a href> makes jsdom attempt a navigation

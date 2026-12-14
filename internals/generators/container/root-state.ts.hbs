@@ -1,0 +1,10 @@
+import type { RouterState } from 'redux-first-history';
+
+/**
+ * The shape of the redux state. Containers that inject their own reducer add
+ * their state to this interface from their `types.ts`.
+ */
+export interface RootState {
+  language: { locale: string };
+  router: RouterState;
+}

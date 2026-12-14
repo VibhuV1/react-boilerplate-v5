@@ -1,0 +1,24 @@
+# Checks that a new project works in JavaScript as well. ci.yml covers
+# TypeScript. `npm run setup` removes this file from new projects.
+name: JavaScript
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    if: github.repository == 'VibhuV1/react-boilerplate-v5'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run convert:js
+      - run: node internals/scripts/generate-templates-for-linting.mjs
+      - run: npm test -- --maxWorkers=4
+      - run: npm run build

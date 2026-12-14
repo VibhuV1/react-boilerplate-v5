@@ -1,4 +1,7 @@
-# JavaScript
+# JavaScript and TypeScript
+
+You choose the language of your app when you run `npm run setup`. See
+[TypeScript and JavaScript](typescript.md).
 
 ## State management
 
@@ -19,6 +22,7 @@ add new parts of your application!
 
 ### Learn more
 
+- [TypeScript and JavaScript](typescript.md)
 - [Redux](redux.md)
 - [Immer](immer.md)
 - [reselect](reselect.md)

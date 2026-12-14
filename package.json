@@ -1,6 +1,6 @@
 {
   "name": "react-boilerplate",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "A highly scalable, offline-first foundation with the best DX and a focus on performance and best practices",
   "repository": {
     "type": "git",
@@ -33,15 +33,17 @@
     "clean": "node ./internals/scripts/clean.js",
     "clean:all": "npm run analyze:clean && npm run test:clean && npm run build:clean",
     "pregenerate": "node ./internals/scripts/check-node.js",
-    "generate": "plop --plopfile internals/generators/index.js",
+    "generate": "node ./internals/scripts/generate.js",
+    "convert:js": "node ./internals/scripts/convert-to-js.js",
     "prelint": "node ./internals/scripts/check-node.js",
     "lint": "npm run lint:js && npm run lint:css",
-    "lint:css": "stylelint \"app/**/*.{js,jsx}\"",
+    "lint:css": "stylelint \"app/**/*.{js,jsx,ts,tsx}\"",
     "lint:eslint": "eslint",
     "lint:eslint:fix": "eslint --fix",
     "lint:js": "npm run lint:eslint -- .",
     "lint:staged": "lint-staged",
-    "pretest": "node ./internals/scripts/check-node.js && npm run test:clean && npm run lint",
+    "typecheck": "tsc --noEmit",
+    "pretest": "node ./internals/scripts/check-node.js && npm run test:clean && npm run lint && npm run typecheck",
     "test:clean": "rimraf ./coverage",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
@@ -52,7 +54,7 @@
     "defaults"
   ],
   "lint-staged": {
-    "*.{js,jsx}": [
+    "*.{js,jsx,ts,tsx}": [
       "eslint --fix"
     ],
     "*.{md,json}": [
@@ -89,6 +91,7 @@
     "@babel/plugin-transform-react-constant-elements": "8.1.5",
     "@babel/preset-env": "8.1.5",
     "@babel/preset-react": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
     "@eslint/js": "10.0.1",
     "@formatjs/cli": "6.23.4",
     "@ngrok/ngrok": "1.8.1",
@@ -96,6 +99,12 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
+    "@types/fontfaceobserver": "2.1.3",
+    "@types/hoist-non-react-statics": "3.3.7",
+    "@types/invariant": "2.2.37",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "babel-loader": "10.1.1",
     "babel-plugin-styled-components": "2.4.0",
@@ -130,6 +139,8 @@
     "stylelint-config-recommended": "19.1.0",
     "terser-webpack-plugin": "5.6.1",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
     "webpack": "5.113.0",
     "webpack-cli": "7.3.3",

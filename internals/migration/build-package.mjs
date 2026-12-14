@@ -65,7 +65,7 @@ fs.writeFileSync(
       repository: root.repository,
       license: root.license,
       type: 'module',
-      bin: 'bin.cjs',
+      bin: { 'react-boilerplate-upgrade': 'bin.cjs' },
       files: ['bin.cjs', 'boilerplate'],
       engines: root.engines,
       dependencies: { semver, typescript },
