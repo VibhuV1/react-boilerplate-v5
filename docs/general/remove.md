@@ -4,19 +4,19 @@
 application available when the users network connection isn't perfect.
 
 To remove offline capability, delete [`ServiceWorkerPlugin.js`](../../internals/webpack/ServiceWorkerPlugin.js), remove the service worker registration at the bottom of
-[`app.js`](../../app/app.js) and remove the plugin from the
+[`app.tsx`](../../app/app.tsx) and remove the plugin from the
 [`webpack.prod.babel.js`](../../internals/webpack/webpack.prod.babel.js).
 
 ### Removing add to homescreen functionality
 
-Delete [`app/manifest.json`](../../app/manifest.json), its import in [`app.js`](../../app/app.js)
+Delete [`app/manifest.json`](../../app/manifest.json), its import in [`app.tsx`](../../app/app.tsx)
 and the `<link rel="manifest">` tag in [`app/index.html`](../../app/index.html).
 
 ### Removing performant web font loading
 
 **Careful** about removing this, as perceived performance might be highly impacted.
 
-To remove `FontFaceObserver`, don't import it in [`app.js`](../../app/app.js) and
+To remove `FontFaceObserver`, don't import it in [`app.tsx`](../../app/app.tsx) and
 remove it from the [`package.json`](../../package.json).
 
 ### Removing image inlining

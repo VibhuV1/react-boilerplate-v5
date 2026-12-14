@@ -6,8 +6,16 @@
 npm run setup
 ```
 
-Initializes a new project with this boilerplate. Deletes the `react-boilerplate`
+Initializes a new project with this boilerplate. Asks whether you want to write
+your app in TypeScript or JavaScript, deletes the `react-boilerplate`
 git history, installs the dependencies and initializes a new repository.
+
+Pass your choice to skip the question:
+
+```Shell
+npm run setup -- --ts  # TypeScript
+npm run setup -- --js  # JavaScript
+```
 
 > Note: This command is self-destructive, once you've run it the init script is
 > gone forever. This is for your own safety, so you can't delete your project's
@@ -43,6 +51,24 @@ npm run generate
 Allows you to auto-generate boilerplate code for common parts of your
 application, specifically `component`s, and `container`s. You can
 also run `npm run generate <part>` to skip the first selection. (e.g. `npm run generate container`)
+
+The new files are in the language of your project. Add a flag to get the other
+one:
+
+```Shell
+npm run generate -- --ts container  # TypeScript
+npm run generate -- --js container  # JavaScript
+```
+
+## Language
+
+```Shell
+npm run convert:js
+```
+
+Turns a TypeScript project into a JavaScript project: it takes the types out of
+every file in `app/` and turns the props of components into PropTypes. Commit
+your changes first. See [TypeScript and JavaScript](../js/typescript.md).
 
 ## Server
 
@@ -96,7 +122,7 @@ about our testing setup!
 npm test
 ```
 
-Tests your application with the unit tests specified in the `**/tests/*.js` files
+Tests your application with the unit tests specified in the `**/tests/*.test.{ts,tsx}` files
 throughout the application.  
 All the `test` commands allow an optional `-- [string]` argument to filter
 the tests run by Vitest. Useful if you need to run a specific test only.

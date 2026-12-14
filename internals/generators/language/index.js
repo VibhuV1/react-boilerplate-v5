@@ -2,7 +2,14 @@
  * Language Generator
  */
 const fs = require('fs');
+const path = require('path');
 const { exec } = require('child_process');
+
+/** `locales.ts` in a TypeScript project, `locales.js` in a JavaScript one */
+const appFile = name =>
+  ['ts', 'js']
+    .map(extension => `${name}.${extension}`)
+    .find(file => fs.existsSync(path.join(__dirname, '../../../app', file)));
 
 function languageIsSupported(language) {
   try {
@@ -42,31 +49,33 @@ module.exports = {
       actions.push({
         type: 'backup',
         path: '../../app',
-        file: 'i18n.js',
+        file: appFile('i18n'),
       });
       actions.push({
         type: 'backup',
         path: '../../app',
-        file: 'locales.js',
+        file: appFile('locales'),
       });
     }
 
     actions.push({
       type: 'modify',
-      path: '../../app/locales.js',
+      path: `../../app/${appFile('locales')}`,
       pattern: /(\s+'[a-z]+',\n)(?!.*\s+'[a-z]+',)/g,
       templateFile: './language/app-locale.hbs',
     });
     actions.push({
       type: 'modify',
-      path: '../../app/i18n.js',
-      pattern: /(import ..TranslationMessages from '\.\/translations\/..\.json';\n)(?!import ..TranslationMessages from '\.\/translations\/..\.json';\n)/g,
+      path: `../../app/${appFile('i18n')}`,
+      pattern:
+        /(import ..TranslationMessages from '\.\/translations\/..\.json';\n)(?!import ..TranslationMessages from '\.\/translations\/..\.json';\n)/g,
       templateFile: './language/translation-messages.hbs',
     });
     actions.push({
       type: 'modify',
-      path: '../../app/i18n.js',
-      pattern: /([a-z]+:\sformatTranslationMessages\('[a-z]+',\s[a-z]+TranslationMessages\),\n)(?!.*[a-z]+:\sformatTranslationMessages\('[a-z]+',\s[a-z]+TranslationMessages\),)/g,
+      path: `../../app/${appFile('i18n')}`,
+      pattern:
+        /([a-z]+:\sformatTranslationMessages\('[a-z]+',\s[a-z]+TranslationMessages\),\n)(?!.*[a-z]+:\sformatTranslationMessages\('[a-z]+',\s[a-z]+TranslationMessages\),)/g,
       templateFile: './language/format-translation-messages.hbs',
     });
     actions.push({

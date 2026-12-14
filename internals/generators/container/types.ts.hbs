@@ -1,0 +1,12 @@
+export interface {{ properCase name }}State {
+  // Describe the state of this container here
+  [key: string]: unknown;
+}
+
+// Adds this state to the root state. It is missing until the container has
+// been mounted.
+declare module '../../types' {
+  interface RootState {
+    {{ camelCase name }}?: {{ properCase name }}State;
+  }
+}

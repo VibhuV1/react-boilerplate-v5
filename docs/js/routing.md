@@ -17,7 +17,7 @@ To add a new route, import the `Route` component and use it inside the `Routes` 
 <Route path="/" element={<HomePage />} />
 ```
 
-Top level routes are located in `App.js`. Routes match exactly by default; append `/*` to a path to let a
+Top level routes are located in `App/index.tsx`. Routes match exactly by default; append `/*` to a path to let a
 component render its own nested routes, and use `path="*"` for the not-found page.
 
 If you want your route component (or any component for that matter) to be loaded asynchronously, use container or component generator with 'Do you want to load resources asynchronously?' option activated.
@@ -46,11 +46,11 @@ Inside components you can also use the router hooks directly: `useNavigate()`, `
 ## Child Routes
 
 For example, if you have a route called `about` at `/about` and want to make a child route called `team` at `/about/our-team`,
-declare the parent route with a trailing `/*` in `App.js` (`<Route path="/about/*" element={<AboutPage />} />`) and
+declare the parent route with a trailing `/*` in `App/index.tsx` (`<Route path="/about/*" element={<AboutPage />} />`) and
 create a `Routes` within the parent component using relative paths:
 
 ```JS
-// AboutPage/index.js
+// AboutPage/index.tsx
 import { Routes, Route } from 'react-router-dom';
 
 function AboutPage() {

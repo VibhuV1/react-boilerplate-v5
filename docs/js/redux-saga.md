@@ -29,8 +29,8 @@ some examples! (Read [this comparison](https://stackoverflow.com/questions/34930
 ## Usage
 
 Sagas are associated with a container, just like actions, constants, selectors
-and reducers. If your container already has a `saga.js` file, simply add your
-saga to that. If your container does not yet have a `saga.js` file, add one with
+and reducers. If your container already has a `saga.ts` file, simply add your
+saga to that. If your container does not yet have a `saga.ts` file, add one with
 this boilerplate structure:
 
 ```JS
@@ -46,7 +46,7 @@ export default function* rootSaga() {
 }
 ```
 
-Then, in your `index.js`, use [`useInjectSaga`](https://github.com/react-boilerplate/redux-injectors/blob/master/docs/api.md#useinjectsaga) from `redux-injectors` to inject the root saga:
+Then, in your `index.tsx`, use [`useInjectSaga`](https://github.com/react-boilerplate/redux-injectors/blob/master/docs/api.md#useinjectsaga) from `redux-injectors` to inject the root saga:
 
 ```JS
 import { useInjectSaga, DAEMON } from 'utils/injectors';
@@ -67,7 +67,7 @@ A `mode` argument can be one of three constants (import the enum `SagaInjectionM
   and cancels with `task.cancel()` on component un-mount for improved performance;
 - `ONCE_TILL_UNMOUNT` — behaves like `RESTART_ON_REMOUNT` but never runs the saga again.
 
-Now add as many sagas to your `saga.js` file as you want!
+Now add as many sagas to your `saga.ts` file as you want!
 
 ---
 

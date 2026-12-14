@@ -37,7 +37,7 @@
   <sub>Created by <a href="https://twitter.com/mxstbr">Max Stoiber</a> and built with ❤️ by an amazing <a href="https://github.com/orgs/react-boilerplate/people">team of developers</a>. v5 is maintained by <a href="https://github.com/VibhuV1">VibhuV1</a>.</sub>
 </div>
 
-> **This is the maintained v5 of react-boilerplate:** Node 24, React 19, webpack 5, Vitest and ESLint 10.
+> **This is the maintained v5 of react-boilerplate:** TypeScript or JavaScript, Node 24, React 19, webpack 5, Vitest and ESLint 10.
 > Already have an app built on v3 or v4, or on the archived `react-boilerplate-cra-template`?
 > Run `npx react-boilerplate-upgrade` in it: see [Migrating to v5](docs/general/migrating-to-v5.md).
 
@@ -52,6 +52,9 @@
 
   <dt>Predictable state management</dt>
   <dd>Unidirectional data flow allows for change logging and time travel debugging.</dd>
+
+  <dt>TypeScript or JavaScript</dt>
+  <dd>Choose when you start. You get the complete app, its tests and the generators in that language, and you can mix both at any time.</dd>
 
   <dt>Next generation JavaScript</dt>
   <dd>Use template strings, object destructuring, arrow functions, JSX syntax and more.</dd>
@@ -88,14 +91,15 @@ But wait... there's more!
 
 There’s also a <a href="https://vimeo.com/168648012">fantastic video</a> on how to structure your React apps with scalability in mind. It provides rationale for the majority of boilerplate's design decisions.
 
-<sub><i>Keywords: React.js, Redux, Hot Reloading, ESNext, Babel, react-router, Offline First, ServiceWorker, `styled-components`, redux-saga, FontFaceObserver</i></sub>
+<sub><i>Keywords: React.js, TypeScript, Redux, Hot Reloading, ESNext, Babel, react-router, Offline First, ServiceWorker, `styled-components`, redux-saga, FontFaceObserver</i></sub>
 
 ## Quick start
 
 1.  Make sure that you have Node.js v24.15 or above (current LTS) and npm v11 or above installed (`nvm install 24 && nvm alias default 24`).
 2.  Clone this repo using `git clone --depth=1 https://github.com/VibhuV1/react-boilerplate-v5.git <YOUR_PROJECT_NAME>`
 3.  Move to the appropriate directory: `cd <YOUR_PROJECT_NAME>`.<br />
-4.  Run `npm run setup` in order to install dependencies and clean the git repo.<br />
+4.  Run `npm run setup` in order to choose your language, install dependencies and clean the git repo.<br />
+    _To skip the question, run `npm run setup -- --ts` for TypeScript or `npm run setup -- --js` for JavaScript._<br />
     _At this point you can run `npm start` to see the example app at `http://localhost:3000`._
 5.  Run `npm run clean` to delete the example app.
 

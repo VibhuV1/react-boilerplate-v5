@@ -20,18 +20,18 @@ framework to run tests and make assertions. This library makes writing tests as 
 
 <!-- /TOC -->
 
-We use this glob pattern to find unit tests `app/**/*.test.js` - this tells
-Vitest to run all files that end with `.test.js` anywhere within the `app`
+We use this glob pattern to find unit tests `app/**/*.test.{js,jsx,ts,tsx}` - this tells
+Vitest to run all files that end with `.test.ts` or `.test.tsx` anywhere within the `app`
 folder. Use this to your advantage, and put unit tests next to the files you
 want to test so relevant files stay together!
 
 ## Basics
 
 For the sake of this guide, lets pretend we're testing this function. It's
-situated in the `add.js` file:
+situated in the `add.ts` file:
 
 ```javascript
-// add.js
+// add.ts
 
 export function add(x, y) {
   return x + y;
@@ -51,15 +51,15 @@ speech like and easy to use.
 
 > Note: The official documentation for Vitest can be found [here](https://vitest.dev/).
 
-We're going to add a second file called `add.test.js` with our unit tests
+We're going to add a second file called `add.test.ts` with our unit tests
 inside.
 
-First, we `import` the function in our `add.test.js` file:
+First, we `import` the function in our `add.test.ts` file:
 
 ```javascript
-// add.test.js
+// add.test.ts
 
-import { add } from './add.js';
+import { add } from './add';
 ```
 
 Second, we `describe` our function:
@@ -120,7 +120,7 @@ add()
 Lets say an unnamed colleague of ours breaks our function:
 
 ```javascript
-// add.js
+// add.ts
 
 export function add(x, y) {
   return x * y;
@@ -157,13 +157,13 @@ Imagine a navigation bar, this is what its folder might look like:
 
 ```
 NavBar          # Wrapping folder
-├── index.js      # Actual component
-├── actions.js    # Actions
-├── constants.js  # Constants
-├── reducer.js    # Reducer
+├── index.tsx      # Actual component
+├── actions.ts    # Actions
+├── constants.ts  # Constants
+├── reducer.ts    # Reducer
 └── test               # Folder of tests
-    ├── actions.test.js  # Actions tests
-    └── reducer.test.js  # Reducer tests
+    ├── actions.test.ts  # Actions tests
+    └── reducer.test.ts  # Reducer tests
 ```
 
 This boilerplate uses Redux, partially because it turns our data flow into
@@ -173,7 +173,7 @@ let's see what testing the actions and the reducer would look like.
 This is what our `NavBar` actions look like:
 
 ```javascript
-// actions.js
+// actions.ts
 
 import { TOGGLE_NAV } from './constants';
 
@@ -185,7 +185,7 @@ export function toggleNav() {
 with this reducer:
 
 ```javascript
-// reducer.js
+// reducer.ts
 
 import { TOGGLE_NAV } from './constants';
 
@@ -214,7 +214,7 @@ Lets test the reducer first!
 First, we have to import the reducer and the action.
 
 ```javascript
-// reducer.test.js
+// reducer.test.ts
 
 import NavBarReducer from '../reducer';
 import { toggleNav } from '../actions';
@@ -286,7 +286,7 @@ For more details on snapshots, see the [Vitest snapshot guide](https://vitest.de
 This is how our finished reducer test might look like:
 
 ```javascript
-// NavBar.reducer.test.js
+// NavBar.reducer.test.ts
 
 import NavBarReducer from '../NavBar.reducer';
 import { toggleNav } from '../NavBar.actions';
@@ -315,7 +315,7 @@ The first step is to import the action to be tested, the constant it should
 return and `expect`:
 
 ```javascript
-// actions.test.js
+// actions.test.ts
 
 import { toggleNav } from '../actions';
 import { TOGGLE_NAV } from '../constants';

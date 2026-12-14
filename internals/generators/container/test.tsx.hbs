@@ -1,0 +1,79 @@
+/**
+ *
+ * Tests for {{ properCase name }}
+ *
+ * @see https://github.com/VibhuV1/react-boilerplate-v5/tree/master/docs/testing
+ *
+ */
+
+import { render } from '@testing-library/react';
+{{#if wantMessages}}
+import { IntlProvider } from 'react-intl';
+{{/if}}
+import { Provider } from 'react-redux';
+
+import {{ properCase name }} from '../index';
+{{#if wantMessages}}
+import { DEFAULT_LOCALE } from '../../../locales';
+{{/if}}
+import configureStore from '../../../configureStore';
+
+describe('<{{ properCase name }} />', () => {
+  let store: ReturnType<typeof configureStore>;
+
+  beforeEach(() => {
+    store = configureStore({});
+  });
+
+  it('Expect to not log errors in console', () => {
+    const spy = vi.spyOn(global.console, 'error');
+{{#if wantMessages}}
+    render(
+      <Provider store={store}>
+        <IntlProvider locale={DEFAULT_LOCALE}>
+          <{{ properCase name }} />
+        </IntlProvider>
+      </Provider>,
+    );
+{{else}}
+    render(
+      <Provider store={store}>
+        <{{ properCase name }} />
+      </Provider>,
+    );
+{{/if}}
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('Expect to have additional unit tests specified', () => {
+    expect(true).toEqual(false);
+  });
+
+  /**
+   * Unskip this test to use it
+   *
+   * @see {@link https://vitest.dev/api/#test-skip}
+   */
+  it.skip('Should render and match the snapshot', () => {
+{{#if wantMessages}}
+    const {
+      container: { firstChild },
+    } = render(
+      <Provider store={store}>
+        <IntlProvider locale={DEFAULT_LOCALE}>
+          <{{ properCase name }} />
+        </IntlProvider>
+      </Provider>,
+    );
+{{else}}
+    const {
+      container: { firstChild },
+    } = render(
+      <Provider store={store}>
+        <{{ properCase name }} />
+      </Provider>,
+    );
+{{/if}}
+    expect(firstChild).toMatchSnapshot();
+  });
+});

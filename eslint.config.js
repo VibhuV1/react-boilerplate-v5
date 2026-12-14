@@ -7,6 +7,7 @@ const reactHooks = require('eslint-plugin-react-hooks');
 const jsxA11y = require('eslint-plugin-jsx-a11y');
 const importPlugin = require('eslint-plugin-import');
 const reduxSaga = require('eslint-plugin-redux-saga');
+const tseslint = require('typescript-eslint');
 const prettierRecommended = require('eslint-plugin-prettier/recommended');
 
 const prettierOptions = JSON.parse(
@@ -29,6 +30,7 @@ module.exports = [
       'internals/scripts/**',
       // TypeScript sources that the upgrade script installs into other apps
       'internals/migration/cra/files/**',
+      'internals/migration/v4/**',
       'internals/migration/package/**',
       'internals/generators/**/*.hbs',
       'app/translations/**',
@@ -40,7 +42,7 @@ module.exports = [
   jsxA11y.flatConfigs.recommended,
   importPlugin.flatConfigs.recommended,
   {
-    files: ['**/*.{js,jsx,mjs}'],
+    files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     plugins: { 'react-hooks': reactHooks, 'redux-saga': reduxSaga },
     languageOptions: {
       ecmaVersion: 'latest',
@@ -49,10 +51,11 @@ module.exports = [
     },
     settings: {
       react: { version: require('react/package.json').version },
+      'import/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
       'import/resolver': {
         node: {
           moduleDirectory: ['node_modules', 'app'],
-          extensions: ['.js', '.jsx', '.react.js'],
+          extensions: ['.tsx', '.ts', '.js', '.jsx', '.react.js'],
         },
       },
     },
@@ -67,14 +70,14 @@ module.exports = [
       'import/no-dynamic-require': 0,
       'import/no-named-as-default': 0,
       // the node resolver cannot read package `exports` maps
-      'import/no-unresolved': [2, { ignore: ['^vitest/'] }],
+      'import/no-unresolved': [2, { ignore: ['^vite$', '^vitest/'] }],
       'import/no-webpack-loader-syntax': 0,
       'import/prefer-default-export': 0,
       'import/no-extraneous-dependencies': [
         2,
         {
           devDependencies: [
-            '**/*.test.{js,jsx}',
+            '**/*.test.{js,jsx,ts,tsx}',
             '**/tests/**',
             'internals/**',
             'server/**',
@@ -133,6 +136,29 @@ module.exports = [
       '*.config.js',
     ],
     languageOptions: { sourceType: 'commonjs' },
+  },
+  ...tseslint.configs.recommended.map(config => ({
+    ...config,
+    files: ['**/*.{ts,tsx}'],
+  })),
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      // The compiler already checks these, and knows types and `exports` maps
+      'no-undef': 0,
+      'no-unused-vars': 0,
+      'import/default': 0,
+      'import/named': 0,
+      'import/namespace': 0,
+      'import/no-named-as-default-member': 0,
+      'import/no-unresolved': 0,
+      'react/prop-types': 0,
+      '@typescript-eslint/no-unused-vars': 2,
+      '@typescript-eslint/consistent-type-imports': [
+        2,
+        { fixStyle: 'inline-type-imports' },
+      ],
+    },
   },
   prettierRecommended,
   {
