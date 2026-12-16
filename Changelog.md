@@ -1,5 +1,13 @@
 # Changelog
 
+## RBP v5.2.0
+
+### Added
+
+- ESLint stops tests that use `.only`, which silently skips the other tests in the file
+- The upgrade removes any `.only` it finds, so the tests it was hiding run again, and adds the same rule
+- The upgrade guide shows how to compare screenshots of the old and new app at desktop and phone widths
+
 ## RBP v5.1.0
 
 ### TypeScript or JavaScript

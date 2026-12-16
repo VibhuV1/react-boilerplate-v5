@@ -24,6 +24,7 @@
     "vite": "8",
     "vite-plugin-svgr": "5",
     "vitest": "5",
+    "@vitest/eslint-plugin": "1",
     "@vitest/coverage-v8": "5",
     "@testing-library/dom": "10",
     "@testing-library/jest-dom": "8",

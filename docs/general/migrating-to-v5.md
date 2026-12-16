@@ -231,3 +231,98 @@ npm run extract-intl
 ```
 
 Delete `.v5-migration-backup/` once everything is green.
+
+### Check that it still looks the same
+
+Tests tell you that the logic survived. They do not tell you that a page still
+looks right. Build the old version and the new version, run both, and compare
+screenshots of the same pages.
+
+Two things make this check catch more:
+
+- **Take each screenshot at a phone width too.** Many layout changes only happen
+  inside media queries, and a desktop screenshot never sees them.
+- **Wait for the fonts.** If the screenshot is taken while a fallback font is
+  still showing, both versions can match on the fallback, and the check passes
+  without looking at your real fonts.
+
+The script below does both. Install its tools without adding them to your
+`package.json`:
+
+```bash
+npm install --no-save playwright pixelmatch pngjs
+npx playwright install chromium
+```
+
+Save this as `compare-screenshots.mjs` in your app:
+
+```js
+// node compare-screenshots.mjs <old app URL> <new app URL> [/path ...]
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
+
+const [before, after, ...paths] = process.argv.slice(2);
+const pages = paths.length ? paths : ['/'];
+const widths = { desktop: 1280, phone: 390 };
+
+const browser = await chromium.launch();
+fs.mkdirSync('screenshots', { recursive: true });
+let changed = 0;
+
+async function shoot(base, pathname, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  await page.goto(new URL(pathname, base).href, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  const image = PNG.sync.read(
+    await page.screenshot({ fullPage: true, animations: 'disabled' }),
+  );
+  await page.close();
+  return image;
+}
+
+for (const pathname of pages) {
+  for (const [name, width] of Object.entries(widths)) {
+    const a = await shoot(before, pathname, width);
+    const b = await shoot(after, pathname, width);
+    const slug = pathname.replace(/^\/|\/$/g, '').replace(/\W+/g, '-');
+    const file = `screenshots/${slug || 'home'}-${name}.png`;
+    if (a.width !== b.width || a.height !== b.height) {
+      changed += 1;
+      fs.writeFileSync(file, PNG.sync.write(b));
+      console.log(
+        `${pathname} at ${name} width: page size changed (${a.height}px to ${b.height}px tall), see ${file}`,
+      );
+      continue;
+    }
+    const diff = new PNG({ width: a.width, height: a.height });
+    const pixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, {
+      threshold: 0.1,
+    });
+    if (pixels) {
+      changed += 1;
+      fs.writeFileSync(file, PNG.sync.write(diff));
+    }
+    console.log(
+      `${pathname} at ${name} width: ${pixels ? `${pixels} pixels changed, see ${file}` : 'same'}`,
+    );
+  }
+}
+await browser.close();
+process.exitCode = changed ? 1 : 0;
+```
+
+Run the old version from the backup on one port and the new version on another,
+then pass both addresses and the pages you want to check:
+
+```bash
+node compare-screenshots.mjs http://localhost:3000 http://localhost:3001 / /features
+```
+
+Pages that differ are saved in `screenshots/`, with the changed pixels marked in
+red. Pages that load live data or show the current time will always differ, so
+leave those out or compare them by eye.
