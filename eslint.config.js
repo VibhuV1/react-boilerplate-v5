@@ -9,6 +9,7 @@ const importPlugin = require('eslint-plugin-import');
 const reduxSaga = require('eslint-plugin-redux-saga');
 const tseslint = require('typescript-eslint');
 const prettierRecommended = require('eslint-plugin-prettier/recommended');
+const vitest = require('@vitest/eslint-plugin');
 
 const prettierOptions = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '.prettierrc'), 'utf8'),
@@ -128,6 +129,12 @@ module.exports = [
       'redux-saga/yield-effects': 2,
       'require-yield': 0,
     },
+  },
+  {
+    // A forgotten `.only` silently skips every other test in the file
+    files: ['**/*.test.{js,jsx,ts,tsx}', '**/tests/**/*.{js,jsx,ts,tsx}'],
+    plugins: { vitest },
+    rules: { 'vitest/no-focused-tests': 'error' },
   },
   {
     files: [

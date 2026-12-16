@@ -48,6 +48,11 @@ export const codemods = [
         ),
   },
   {
+    name: 'tests: `.only` removed, so the other tests in those files run again',
+    apply: (src, file) =>
+      isTest(file) ? src.replace(/\b(it|test|describe)\.only\(/g, '$1(') : src,
+  },
+  {
     name: 'polyfills removed',
     apply: src =>
       src.replace(/^import ['"]react-app-polyfill\/[^'"]+['"];?\n/gm, ''),
@@ -326,10 +331,5 @@ export const manualChecks = [
     files: /^src\//,
     test: /^(?!\s*(?:\/\/|\*)).*(?<![\w.])require\(['"]/m,
     message: 'Vite does not support require() in application code: use import',
-  },
-  {
-    files: /^src\//,
-    test: /\bit\.only\(|\btest\.only\(|\bdescribe\.only\(/,
-    message: '`.only` hides the other tests in this file',
   },
 ];

@@ -5,6 +5,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import prettier from 'eslint-plugin-prettier/recommended';
 import tseslint from 'typescript-eslint';
+import vitest from '@vitest/eslint-plugin';
 
 const prettierOptions = fs.existsSync('.prettierrc')
   ? JSON.parse(fs.readFileSync('.prettierrc', 'utf8'))
@@ -48,5 +49,11 @@ export default defineConfig([
       '@typescript-eslint/no-duplicate-enum-values': 'warn',
       'require-yield': 'off',
     },
+  },
+  {
+    // A forgotten `.only` silently skips every other test in the file
+    files: ['**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**/*.{js,jsx,ts,tsx}'],
+    plugins: { vitest },
+    rules: { 'vitest/no-focused-tests': 'error' },
   },
 ]);

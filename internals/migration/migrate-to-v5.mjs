@@ -683,6 +683,13 @@ const codemods = [
     },
   ],
   [
+    'tests: `.only` removed, so the other tests in those files run again',
+    (s, file) =>
+      /\.test\.[jt]sx?$/.test(file)
+        ? s.replace(/\b(it|test|describe)\.only\(/g, '$1(')
+        : s,
+  ],
+  [
     'i18n.js / locales.js: CommonJS → ES modules',
     (s, file) => {
       if (!/app\/(i18n|locales)\.js$/.test(file)) return s;
