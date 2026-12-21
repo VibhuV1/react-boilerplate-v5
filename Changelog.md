@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The banner of the example app links to this repository. The old website is not under our control, and visitors have reported that it sent them to a scam page
+
 ## RBP v5.2.0
 
 ### Added
