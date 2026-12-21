@@ -120,7 +120,7 @@ exports[`<App /> > should render the lazily loaded home page and match the snaps
   <div>
     <a
       class="c1 c2"
-      href="https://www.reactboilerplate.com/"
+      href="https://github.com/VibhuV1/react-boilerplate-v5"
     >
       <img
         alt="react-boilerplate - Logo"

@@ -10,7 +10,7 @@ import messages from './messages';
 function Header() {
   return (
     <div>
-      <A href="https://www.reactboilerplate.com/">
+      <A href="https://github.com/VibhuV1/react-boilerplate-v5">
         <Img src={Banner} alt="react-boilerplate - Logo" />
       </A>
       <NavBar>
